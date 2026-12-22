@@ -73,6 +73,22 @@
   const colour = { in: css("--mark"), out: css("--out"), held: css("--red") };
   let now = none, cols = 1, cell = 8, rowH = 12, picked = -1;
 
+  // Movement: the sheet prints once on load, and each step shows what it changed.
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let printed = 1, changed = new Set(), pulse = 1, frame = 0, timers = [];
+
+  function animate(ms, tick, end) {
+    cancelAnimationFrame(frame);
+    if (still.matches) { tick(1); if (end) end(); return; }
+    const start = performance.now();
+    const go = t => {
+      const k = Math.min(1, Math.max(0, (t - start) / ms));
+      tick(k);
+      if (k < 1) frame = requestAnimationFrame(go); else if (end) end();
+    };
+    frame = requestAnimationFrame(go);
+  }
+
   function draw() {
     const w = canvas.clientWidth, dpr = window.devicePixelRatio || 1;
     cols = w > 460 ? 68 : 48;
@@ -84,10 +100,16 @@
     ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = css("--bar");
     for (let y = 0; y < h; y += rowH * 6) ctx.fillRect(0, y, w, rowH * 3);
-    now.state.forEach((s, i) => {
+    const shown = printed * rows.length;
+    // Marks that just changed go on top, so they stand out while they shrink back
+    const order = [...now.state.keys()].sort((a, b) => changed.has(a) - changed.has(b));
+    order.forEach(i => {
+      if (i >= shown) return;
+      const s = now.state[i];
       const x = (i % cols) * cell, y = Math.floor(i / cols) * rowH;
       const big = s === "held";
-      const mw = cell * (big ? .92 : .66), mh = rowH * (big ? .86 : .58);
+      const grow = changed.has(i) ? 1 + 1.5 * (1 - pulse) : 1;
+      const mw = cell * (big ? .92 : .66) * grow, mh = rowH * (big ? .86 : .58) * grow;
       ctx.fillStyle = colour[s];
       ctx.fillRect(x + (cell - mw) / 2, y + (rowH - mh) / 2, mw, mh);
     });
@@ -114,8 +136,15 @@
 
   function update() {
     const on = read(), done = steps.filter(s => on[s]).length;
+    const before = now;
     now = total(on);
-    $("figure").textContent = gbp(now.pence);
+    changed = new Set(now.state.flatMap((s, i) => s !== before.state[i] ? [i] : []));
+    printed = 1;
+    animate(500, k => {
+      pulse = k;
+      $("figure").textContent = gbp(Math.round(before.pence + (now.pence - before.pence) * k));
+      draw();
+    });
     for (const s of steps) $("n-" + s).textContent = on[s] ? found[s] : hint[s];
     const v = $("verdict");
     if (done === 0) v.textContent = `Straight from the raw file: ${now.n} claims marked “Paid”. It looks fine.`;
@@ -127,14 +156,24 @@
     }
     $("run").textContent = done === 4 ? "Go back to the raw file" : "Run all four steps";
     canvas.setAttribute("aria-label", `2,946 claims, one mark each: ${now.n} in the total, ${now.state.filter(s => s === "held").length} removed or held back`);
-    if (picked >= 0) describe(picked); else draw();
+    if (picked >= 0) describe(picked);
   }
 
-  steps.forEach(s => $("s-" + s).addEventListener("change", update));
+  const stop = () => { timers.forEach(clearTimeout); timers = []; };
+  steps.forEach(s => $("s-" + s).addEventListener("change", () => { stop(); update(); }));
   $("run").addEventListener("click", () => {
-    const to = steps.some(s => !$("s-" + s).checked);
-    steps.forEach(s => { $("s-" + s).checked = to; });
-    update();
+    stop();
+    const left = steps.filter(s => !$("s-" + s).checked);
+    if (!left.length) {
+      steps.forEach(s => { $("s-" + s).checked = false; });
+      update();
+      return;
+    }
+    // One step at a time, so you can see what each one does
+    left.forEach((s, n) => {
+      const apply = () => { $("s-" + s).checked = true; update(); };
+      if (n === 0 || still.matches) apply(); else timers.push(setTimeout(apply, n * 900));
+    });
   });
   const at = e => {
     const b = canvas.getBoundingClientRect();
@@ -150,6 +189,7 @@
     describe(Math.min(rows.length - 1, Math.max(0, picked + step)));
   });
 
+  printed = still.matches ? 1 : 0;
   new ResizeObserver(draw).observe(canvas.parentElement);
-  update();
+  animate(1000, k => { printed = k; draw(); });
 }
