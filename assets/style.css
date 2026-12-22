@@ -314,3 +314,6 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;background:var(--pop)
 .intro .role{margin:0 0 14px;font:700 clamp(19px,2vw,25px)/1.1 Syne,sans-serif;color:var(--name)}
 #lessons{padding-top:56px}.oneline{font-size:19px}
 @media(max-width:600px){.intro .role{grid-column:1/-1;grid-row:1}.intro h1{grid-row:2}.intro img{grid-row:3}}
+@media(min-width:601px){.intro h1{font-size:min(51px,calc((100vw - 285px)/19.5))}}
+@media(min-width:601px) and (max-width:900px){.intro{grid-template-columns:minmax(0,1fr) 116px;gap:20px}.intro h1{font-size:calc((100vw - 205px)/19.5)}}
+@media(min-width:901px) and (max-width:1150px){.code{font-size:13px}}
