@@ -59,6 +59,7 @@
   const wrong = none.state.filter((s, i) => s === "in" && all.state[i] !== "in").length;
   const drift = (Math.abs(all.pence - none.pence) / all.pence * 100).toFixed(1);
 
+  window.CLAIM_RUN = { rows, facts, total, gbp };
   const count = fn => facts.filter(fn).length;
   const found = {
     status: count(f => f.raw !== f.clean) + " claims had stray spaces or lower case",
@@ -97,7 +98,7 @@
     canvas.style.height = h + "px";
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = css("--paper"); ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = css("--bar");
     for (let y = 0; y < h; y += rowH * 6) ctx.fillRect(0, y, w, rowH * 3);
     const shown = printed * rows.length;
@@ -191,5 +192,7 @@
 
   printed = still.matches ? 1 : 0;
   new ResizeObserver(draw).observe(canvas.parentElement);
-  animate(1000, k => { printed = k; draw(); });
+  if (!still.matches) new IntersectionObserver((e, o) => {
+    if (e[0].isIntersecting) { o.disconnect(); if (printed === 0) animate(1000, k => { printed = k; draw(); }); }
+  }, { threshold: .25 }).observe(canvas);
 }
