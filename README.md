@@ -6,9 +6,9 @@
 
 ## Start here
 
-**[insurance-claims-lakehouse](https://github.com/anandi-mahure/insurance-claims-lakehouse)** (in progress)
+**[insurance-claims-lakehouse](https://github.com/anandi-mahure/insurance-claims-lakehouse)**
 
-PySpark, Databricks and Delta Lake on synthetic claims data with deliberate defects. Cleaning the data moved the paid claims total by only 0.3%, yet 45 of the claims behind it were wrong. [See it run](https://anandi-mahure.netlify.app).
+PySpark, Delta Lake and dbt on synthetic claims data with deliberate defects. A quality gate holds back bad claims. It runs end to end as a Databricks job, and daily in GitHub Actions. Its AI analyst got 19 of 20 held-out questions right, against 11 for keyword rules. Cleaning the data moved the paid claims total by only 0.3%, yet 45 of the claims behind it were wrong. [See it run](https://anandi-mahure.netlify.app).
 
 ## More projects
 
@@ -21,8 +21,8 @@ PySpark, Databricks and Delta Lake on synthetic claims data with deliberate defe
 ## What I work with
 
 - **Languages:** SQL, Python, PySpark
-- **Data engineering:** Databricks, Delta Lake, medallion layers, star schemas, reconciliation
-- **Quality:** pytest, GitHub Actions, data quality checks
+- **Data engineering:** Databricks, Delta Lake, dbt, medallion layers, star schemas, reconciliation
+- **Quality:** pytest, dbt tests, GitHub Actions, quality gates
 - **Reporting:** Power BI, Excel
 - **Certified:** dbt Fundamentals (April 2026), Neo4j and Generative AI (November 2026)
 

@@ -14,7 +14,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0c10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0c10'/%3E%3Cpath d='M6 9h20M6 16h20M6 23h12' stroke='%23c9a84c' stroke-width='4'/%3E%3C/svg%3E">
-<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/syne.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/dmsans.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Anandi Mahure","jobTitle":"Data Engineer","url":"https://anandi-mahure.netlify.app/","email":"mailto:anandi.mahure27@gmail.com","sameAs":["https://www.linkedin.com/in/anandi-mahure/","https://github.com/anandi-mahure"],"knowsAbout":["Data engineering","SQL","Python","PySpark","Databricks","dbt","Data quality"]}
 </script>
@@ -29,7 +30,6 @@
     <div class="links">
       <a href="#work">Projects</a>
       <a class="wide" href="#decisions">Decisions</a>
-      <a class="wide" href="#lessons">Lessons</a>
       <a class="wide" href="#tools">Tools</a>
       <a href="#experience">Experience</a>
       <a href="#contact">Contact</a>
@@ -41,8 +41,9 @@
   <section class="hero">
     <div class="wrap intro">
       <div>
-        <h1>I’m a data engineer. I build pipelines that catch the wrong numbers nobody notices.</h1>
-        <p>SQL, Python, PySpark and dbt, with a background in regulated insurance data. Below is one of my pipelines, running in your browser.</p>
+        <p class="role">Data Engineer</p>
+        <h1><span>I build pipelines</span> <span>that catch the wrong</span> <span>numbers nobody notices.</span></h1>
+        <p>I work in SQL, Python, PySpark and dbt. At TCS I helped check more than 2 million regulated insurance records a month.</p>
         <p class="actions">
           <a class="button" href="mailto:anandi.mahure27@gmail.com?subject=Data%20engineering%20role">Email me</a>
           <a href="assets/Anandi-Mahure-CV.pdf">CV (PDF)</a>
@@ -53,7 +54,27 @@
       <img src="assets/anandi.jpg" width="370" height="399" alt="Anandi Mahure">
     </div>
 
-    <div class="wrap">
+    <div class="wrap stage" id="stage">
+      <canvas id="number" role="img" aria-label="The paid claims total, drawn with 2,946 dots, one for each claim"></canvas>
+      <p class="caption">This number is drawn with 2,946 dots. Each one is a claim, and the bright ones are paid. The red ones below were held back.</p>
+      <div class="runner">
+        <pre class="code" id="lines"><code><span>claims = spark.read.json("claims_full.json")</span><span>F.initcap(F.trim(F.col("status")))</span><span>F.row_number().over(window) == 1</span><span>F.try_to_timestamp("claim_date", "yyyy-MM-dd")</span><span>claims.join(policy_ids, "policy_id", "left")</span></code></pre>
+        <div class="said"><p id="said" aria-live="polite">The raw total was only 0.3% out, but 45 of the claims behind it were wrong.</p><button class="button" id="replay" type="button">Run it again</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap strip" aria-label="Results at Tata Consultancy Services">
+    <p><b data-count="2" data-after="M+">2M+</b> insurance records checked a month</p>
+    <p><b data-count="30" data-after="%">30%</b> less manual reconciliation, roughly</p>
+    <p><b data-count="150" data-after="+">150+</b> people using the dashboards</p>
+    <p class="at">Data Analyst, Tata Consultancy Services</p>
+  </section>
+
+  <section class="wrap" id="try">
+    <h2>Now you clean it</h2>
+    <p class="lead">Switch each rule on and off, and watch which claims it changes.</p>
+    <div>
       <div class="sheet" id="demo">
         <div class="panel">
           <h2>What do our paid claims add up to?</h2>
@@ -80,43 +101,68 @@
           <p class="record" id="record">Each mark is one claim. Point at or tap one to read its record.</p>
         </div>
 
-        <p class="note">Synthetic data with deliberate defects, seed 42. The rules are the ones in <a href="https://github.com/anandi-mahure/insurance-claims-lakehouse/blob/main/src/lakehouse/silver.py">silver.py</a>, rewritten in JavaScript, and the totals match the PySpark version to the penny. Missing and negative amounts stay in for now: the quality gate that handles them is the next stage of the project.</p>
+        <p class="note">Synthetic data with deliberate defects, seed 42. The rules are the ones in <a href="https://github.com/anandi-mahure/insurance-claims-lakehouse/blob/main/src/lakehouse/silver.py">silver.py</a>, rewritten in JavaScript, and the totals match the PySpark version to the penny. Missing and negative amounts still count here. In the full pipeline, the <a href="https://github.com/anandi-mahure/insurance-claims-lakehouse/blob/main/src/lakehouse/quality_gate.py">quality gate</a> holds those back too.</p>
       </div>
     </div>
   </section>
 
   <section class="wrap" id="work">
     <h2>Projects</h2>
-    <p class="lead">All public, all on synthetic or sample data, and tested: 93 automated tests across the six repositories below.</p>
+    <p class="lead">All public, all on synthetic or sample data, and tested: 124 automated tests across the six repositories below.</p>
 
     <article class="flagship">
       <div>
         <h3><a href="https://github.com/anandi-mahure/insurance-claims-lakehouse">Insurance claims lakehouse</a></h3>
-        <p class="stack">PySpark, Databricks, Delta Lake, pytest</p>
-        <p>The pipeline behind the demo above. Raw customer, policy, claim and payment files land unchanged in Delta tables, then get cleaned, typed, deduplicated and flagged. Bad records are kept and labelled, never quietly dropped.</p>
-        <p>On Databricks, all four bronze tables matched the generator’s own row counts, and running the load a second time changed nothing.</p>
+        <p class="stack">PySpark, Delta Lake, dbt, Databricks, GitHub Actions</p>
+        <p>The pipeline behind the demo above. Raw customer, policy, claim and payment files land unchanged in Delta tables, then get cleaned, typed, deduplicated and flagged. Bad records are kept and labelled, never quietly dropped. GitHub Actions runs it every day too, and stops if a check fails.</p>
+        <p>All five data steps, from raw files to dbt gold tables, run as one Databricks job in under four minutes. The row counts match my local run exactly.</p>
       </div>
-      <ol class="stages">
-        <li class="done"><b>Bronze</b><span>Raw files, unchanged, with load time and source file</span><em>Loaded on Databricks</em></li>
-        <li class="done"><b>Silver</b><span>Clean status, real dates, decimal money, one row per claim</span><em>Built and tested, table load in progress</em></li>
-        <li><b>Quality gate</b><span>Stop the run, or quarantine the rows</span><em>Next</em></li>
-        <li><b>Gold</b><span>Star schema in dbt, with policy history</span><em>Planned</em></li>
-        <li><b>AI analyst</b><span>Questions in plain English, answers with sources</span><em>Planned</em></li>
-      </ol>
+      <div class="facts"><p><b>46</b> tests on the code</p><p><b>21</b> tests on the data</p><p><b>1</b> Databricks job, raw to gold</p></div>
     </article>
+  </section>
 
-    <article class="feature">
-      <div>
+  <section class="flow" aria-label="The lakehouse, layer by layer">
+    <div class="wrap">
+      <canvas id="flow" role="img" aria-label="3,114 raw claims enter. 3,002 are left after cleaning. The quality gate holds back 115, and 2,887 reach the gold layer."></canvas>
+      <ol class="stages">
+        <li class="done"><b>Bronze</b><span>Raw files, unchanged, with load time and source file</span><em>4 Delta tables</em></li>
+        <li class="done"><b>Silver</b><span>Clean status, real dates, decimal money, one row per claim</span><em>Loaded with MERGE</em></li>
+        <li class="done"><b>Quality gate</b><span>Holds back bad claims with a reason, stops the run if there are too many</span><em>2,887 trusted, 115 held</em></li>
+        <li class="done"><b>Gold</b><span>Star schema in dbt, with policy history</span><em>9 models, 21 data tests</em></li>
+        <li class="done"><b>AI analyst</b><span>Picks from approved metrics, never writes the SQL</span><em>19 of 20 unseen questions right</em></li>
+      </ol>
+      <p class="caption">Each dot is about 10 claims, from the Databricks run on 22 December 2026. <button class="again" id="reflow" type="button">Run it again</button></p>
+    </div>
+  </section>
+
+  <section class="wrap rest">
+
+    <article class="engine" id="engine">
+      <div class="about">
         <h3><a href="https://github.com/anandi-mahure/retail-kpi-analytics">Retail KPI pipeline</a></h3>
         <p class="stack">SQL, Python, star schema, GitHub Actions</p>
-        <p>Two years of sales, labour and stock loss for 10 stores: 715,536 transactions. Each store is compared with its own previous 12 weeks, because a national average raises false alarms.</p>
-        <p>At this store the normal week is about £9,000. Week 20 lost over £43,000, in both years.</p>
+        <p>Which week of stock loss should a manager worry about? A national average raises false alarms, so each store is judged against its own recent weeks. Change the rule and see what it flags.</p>
       </div>
-      <figure>
-        <figcaption>Weekly stock loss at one Manchester store, 2024 to 2025 (synthetic)</figcaption>
-        <svg id="stock" tabindex="0" role="img" aria-label="Column chart of 104 weeks. Most weeks lose £7,000 to £13,000. Week 20 loses £43,049 in 2024 and £43,413 in 2025."></svg>
-        <p id="week">Point at or tap a week for its figures.</p>
-      </figure>
+      <div class="panel2">
+        <div class="controls">
+          <label for="store">Store</label>
+          <select id="store"></select>
+          <label for="weeks">Compare with the last <output id="weeks-out" for="weeks">12</output> weeks</label>
+          <input type="range" id="weeks" min="4" max="26" value="12">
+          <label for="limit">Flag at <output id="limit-out" for="limit">2.0</output> times the usual swing</label>
+          <input type="range" id="limit" min="1" max="4" step="0.1" value="2">
+          <pre class="code" id="rule"><code></code></pre>
+        </div>
+        <div class="shown">
+          <div class="numbers">
+            <p><b id="here">6</b> weeks flagged here</p>
+            <p><b id="everywhere">34</b> across all ten stores</p>
+          </div>
+          <svg id="stock" tabindex="0" role="img" aria-label="Weekly stock loss for the chosen store, 104 weeks. Flagged weeks are red."></svg>
+          <p id="week" aria-live="polite">Point at or tap a week for its figures.</p>
+        </div>
+      </div>
+      <p class="caption">715,536 synthetic transactions across 10 stores, 2024 to 2025. Same rule as the project’s SQL, which uses 12 weeks and 2.0.</p>
     </article>
 
     <div class="projects">
@@ -144,34 +190,34 @@
   <section class="band" id="decisions">
     <div class="wrap">
       <h2>Small decisions that change the answer</h2>
-      <p class="lead">Six choices from my pipelines, and what goes wrong without them.</p>
+      <p class="lead">Six choices from my pipelines. Press a button to see what goes wrong without them.</p>
       <div class="choices">
-        <article>
+        <article data-demo="rank">
           <h3>row_number, not rank</h3>
           <pre><code>F.row_number().over(window)</code></pre>
           <p>When two versions of a claim share a timestamp, <code>rank</code> scores both as 1 and the duplicate survives. <code>row_number</code> always leaves exactly one. There is a test for the tie.</p>
         </article>
-        <article>
+        <article data-demo="join">
           <h3>Make the keys unique before the join</h3>
           <pre><code>policies.select("policy_id").distinct()</code></pre>
           <p>A policy with two versions would match each of its claims twice. The join succeeds, no error appears, and the claims total is now too high.</p>
         </article>
-        <article>
+        <article data-demo="date">
           <h3>Bad dates become flags, not crashes</h3>
           <pre><code>F.try_to_timestamp(col, fmt).cast("date")</code></pre>
           <p>Databricks serverless raises an error on an invalid date, so one bad row can stop the whole load. This returns null instead, and a separate column records that the original was invalid.</p>
         </article>
-        <article>
+        <article data-demo="money">
           <h3>Money is a decimal</h3>
           <pre><code>col("claim_amount").cast("decimal(12,2)")</code></pre>
           <p>Floating point can’t store 0.10 exactly. Add up enough claims and the pennies drift, which is hard to explain to a finance team.</p>
         </article>
-        <article>
+        <article data-demo="window">
           <h3>A week is never in its own baseline</h3>
           <pre><code>ROWS BETWEEN 12 PRECEDING AND 1 PRECEDING</code></pre>
           <p>Include the current week and a big spike lifts the average it is judged against, so it looks smaller than it is. The retail alerts compare each week only with the ones before it.</p>
         </article>
-        <article>
+        <article data-demo="append">
           <h3>Running it twice changes nothing</h3>
           <pre><code>df.write.format("delta").mode("overwrite")</code></pre>
           <p>Jobs fail and get run again. With append, every re-run would double the raw rows. I ran the bronze load twice and all four counts stayed the same.</p>
@@ -181,22 +227,7 @@
   </section>
 
   <section class="wrap" id="lessons">
-    <h2>Lessons I’ve written</h2>
-    <p class="lead">Each one has a small dataset, a solution you can run and a test that proves it.</p>
-    <div class="projects lessons">
-      <article>
-        <h3><a href="https://github.com/anandi-mahure/data-field-notes/tree/main/sql/01-row-count-reconciliation">Did every row arrive?</a></h3>
-        <p>The first check after any migration, and why joining the tables before you count can hide the gap. SQL.</p>
-      </article>
-      <article>
-        <h3><a href="https://github.com/anandi-mahure/data-field-notes/tree/main/python/02-pandas-file-reconciliation">The counts match. Is the data right?</a></h3>
-        <p>Both files have 8 rows, yet one policy never arrived, one appeared from nowhere and two changed on the way. pandas.</p>
-      </article>
-      <article>
-        <h3><a href="https://github.com/anandi-mahure/data-field-notes/tree/main/data-engineering/03-medallion-layers">Bronze, silver, gold</a></h3>
-        <p>Why each layer gets one job, and how that lets you fix a bug and replay from the raw file. Python.</p>
-      </article>
-    </div>
+    <p class="oneline">I also write short, tested lessons on real data problems. <a href="https://github.com/anandi-mahure/data-field-notes">Read the field notes</a></p>
   </section>
 
   <section class="wrap" id="tools">
@@ -206,12 +237,12 @@
       <tbody>
         <tr><th scope="row">SQL</th><td>Window functions, CTEs, reconciliation, star schemas</td><td>TCS, <a href="https://github.com/anandi-mahure/retail-kpi-analytics/tree/main/sql">retail KPI</a></td></tr>
         <tr><th scope="row">Python and pandas</th><td>Pipelines, file comparison, quality checks</td><td>TCS, Predictea, <a href="https://github.com/anandi-mahure/erp-reconciliation-pipeline/tree/main/pipeline">ERP pipeline</a></td></tr>
-        <tr><th scope="row">PySpark, Databricks, Delta Lake</th><td>Bronze and silver layers, repeatable loads</td><td><a href="https://github.com/anandi-mahure/insurance-claims-lakehouse/tree/main/src/lakehouse">Claims lakehouse</a></td></tr>
-        <tr><th scope="row">pytest and GitHub Actions</th><td>Unit tests for transforms, checks on every push</td><td><a href="https://github.com/anandi-mahure/data-field-notes/tree/main/.github/workflows">Field notes</a>, ERP, retail</td></tr>
-        <tr><th scope="row">dbt</th><td>Models, tests, documentation</td><td>dbt Fundamentals certified, April 2026</td></tr>
+        <tr><th scope="row">PySpark, Databricks, Delta Lake</th><td>Five-step job, MERGE, quality gate</td><td><a href="https://github.com/anandi-mahure/insurance-claims-lakehouse/tree/main/src/lakehouse">Claims lakehouse</a></td></tr>
+        <tr><th scope="row">pytest and GitHub Actions</th><td>Tests on every push, a daily pipeline run</td><td><a href="https://github.com/anandi-mahure/data-field-notes/tree/main/.github/workflows">Field notes</a>, <a href="https://github.com/anandi-mahure/insurance-claims-lakehouse/actions">claims lakehouse</a>, ERP, retail</td></tr>
+        <tr><th scope="row">dbt</th><td>Star schema, policy history, data tests</td><td><a href="https://github.com/anandi-mahure/insurance-claims-lakehouse/tree/main/dbt">Claims lakehouse</a>, dbt Fundamentals certified</td></tr>
         <tr><th scope="row">Azure</th><td>Working exposure on client projects</td><td>TCS, Predictea</td></tr>
         <tr><th scope="row">Power BI</th><td>Dashboards for operations and management</td><td>TCS</td></tr>
-        <tr><th scope="row">Neo4j and generative AI</th><td>Knowledge graphs, retrieval for language models</td><td>Neo4j certified, November 2026</td></tr>
+        <tr><th scope="row">Neo4j and generative AI</th><td>Knowledge graphs, scoring a language model against a baseline</td><td>Neo4j certified, <a href="https://github.com/anandi-mahure/insurance-claims-lakehouse/tree/main/eval">analyst evaluation</a></td></tr>
         <tr><th scope="row">Machine learning, NLP</th><td>scikit-learn, LSTM and BERT text classification, clustering</td><td>MSc dissertation, Predictea</td></tr>
       </tbody>
     </table>
@@ -289,6 +320,10 @@
 <script src="assets/claims.js"></script>
 <script src="assets/demo.js"></script>
 <script src="assets/stock.js"></script>
-<script src="assets/chart.js"></script>
+<script src="assets/engine.js"></script>
+<script src="assets/stage.js"></script>
+<script src="assets/flow.js"></script>
+<script src="assets/decisions.js"></script>
+<script src="assets/pointer.js"></script>
 </body>
 </html>
