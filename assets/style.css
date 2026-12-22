@@ -109,7 +109,7 @@ tbody tr:nth-child(odd){background:var(--bar)}
 
 footer{background:var(--ground);color:#fff;margin-top:96px;padding-block:72px}
 footer p{margin-top:16px;max-width:56ch}
-.mail{font-size:clamp(22px,4.2vw,44px);font-weight:650;line-height:1.2;max-width:none;overflow-wrap:anywhere}
+.mail{font-size:clamp(18px,3.6vw,44px);font-weight:650;line-height:1.2;max-width:none;overflow-wrap:anywhere}
 
 @media(max-width:900px){
   .sheet,.flagship,.feature,.projects,.choices{grid-template-columns:minmax(0,1fr)}
