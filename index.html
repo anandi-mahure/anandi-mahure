@@ -108,16 +108,16 @@
 
   <section class="wrap" id="work">
     <h2>Projects</h2>
-    <p class="lead">All public, all on synthetic or sample data, and tested: 124 automated tests across the six repositories below.</p>
+    <p class="lead">All public, all on synthetic or sample data, and tested: 127 automated tests across the six repositories below.</p>
 
     <article class="flagship">
       <div>
         <h3><a href="https://github.com/anandi-mahure/insurance-claims-lakehouse">Insurance claims lakehouse</a></h3>
-        <p class="stack">PySpark, Delta Lake, dbt, Databricks, GitHub Actions</p>
+        <p class="stack">PySpark, Delta Lake, dbt, Databricks, Azure Blob Storage, GitHub Actions</p>
         <p>The pipeline behind the demo above. Raw customer, policy, claim and payment files land unchanged in Delta tables, then get cleaned, typed, deduplicated and flagged. Bad records are kept and labelled, never quietly dropped. GitHub Actions runs it every day too, and stops if a check fails.</p>
         <p>All five data steps, from raw files to dbt gold tables, run as one Databricks job in under four minutes. The row counts match my local run exactly.</p>
       </div>
-      <div class="facts"><p><b>46</b> tests on the code</p><p><b>21</b> tests on the data</p><p><b>1</b> Databricks job, raw to gold</p></div>
+      <div class="facts"><p><b>49</b> tests on the code</p><p><b>21</b> tests on the data</p><p><b>1</b> Databricks job, raw to gold</p></div>
     </article>
   </section>
 
@@ -240,7 +240,7 @@
         <tr><th scope="row">PySpark, Databricks, Delta Lake</th><td>Five-step job, MERGE, quality gate</td><td><a href="https://github.com/anandi-mahure/insurance-claims-lakehouse/tree/main/src/lakehouse">Claims lakehouse</a></td></tr>
         <tr><th scope="row">pytest and GitHub Actions</th><td>Tests on every push, a daily pipeline run</td><td><a href="https://github.com/anandi-mahure/data-field-notes/tree/main/.github/workflows">Field notes</a>, <a href="https://github.com/anandi-mahure/insurance-claims-lakehouse/actions">claims lakehouse</a>, ERP, retail</td></tr>
         <tr><th scope="row">dbt</th><td>Star schema, policy history, data tests</td><td><a href="https://github.com/anandi-mahure/insurance-claims-lakehouse/tree/main/dbt">Claims lakehouse</a>, dbt Fundamentals certified</td></tr>
-        <tr><th scope="row">Azure</th><td>Working exposure on client projects</td><td>TCS, Predictea</td></tr>
+        <tr><th scope="row">Azure</th><td>Landing raw files in Blob Storage, tested with Microsoft’s local emulator</td><td><a href="https://github.com/anandi-mahure/insurance-claims-lakehouse/blob/main/src/lakehouse/landing.py">Claims lakehouse</a>, some exposure at TCS and Predictea</td></tr>
         <tr><th scope="row">Power BI</th><td>Dashboards for operations and management</td><td>TCS</td></tr>
         <tr><th scope="row">Neo4j and generative AI</th><td>Knowledge graphs, scoring a language model against a baseline</td><td>Neo4j certified, <a href="https://github.com/anandi-mahure/insurance-claims-lakehouse/tree/main/eval">analyst evaluation</a></td></tr>
         <tr><th scope="row">Machine learning, NLP</th><td>scikit-learn, LSTM and BERT text classification, clustering</td><td>MSc dissertation, Predictea</td></tr>
