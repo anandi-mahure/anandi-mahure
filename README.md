@@ -1,31 +1,43 @@
-# Anandi Mahure
+![Anandi Mahure, Data Engineer. Pipelines that catch the wrong numbers nobody notices. SQL, Python, PySpark, Databricks, Delta Lake, dbt](assets/header.png)
 
-**Data Engineer.** I build pipelines that catch the wrong numbers nobody notices.
+# Anandi Mahure, Data Engineer
 
-[Portfolio with a live pipeline demo](https://anandi-mahure.netlify.app) | [LinkedIn](https://www.linkedin.com/in/anandi-mahure/) | [Email](mailto:anandi.mahure27@gmail.com)
+SQL, Python and PySpark pipelines with checks at every layer, from a background in regulated insurance data.
 
-## Start here
+**[Portfolio and live demo](https://anandi-mahure.netlify.app)** | **[CV (PDF)](https://anandi-mahure.netlify.app/assets/Anandi-Mahure-CV.pdf)** | **[LinkedIn](https://www.linkedin.com/in/anandi-mahure/)** | **[Email](mailto:anandi.mahure27@gmail.com)**
 
-**[insurance-claims-lakehouse](https://github.com/anandi-mahure/insurance-claims-lakehouse)**
+## Start here: [insurance claims lakehouse](https://github.com/anandi-mahure/insurance-claims-lakehouse)
 
-PySpark, Delta Lake and dbt on synthetic claims data with deliberate defects. A quality gate holds back bad claims. It runs end to end as a Databricks job, and daily in GitHub Actions. Its AI analyst got 19 of 20 held-out questions right, against 11 for keyword rules. Cleaning the data moved the paid claims total by only 0.3%, yet 45 of the claims behind it were wrong. [See it run](https://anandi-mahure.netlify.app).
+The paid claims total was only 0.3% out, so it looked fine. But 45 of the claims behind it were missed or wrongly counted. This pipeline finds them.
 
-## More projects
+```mermaid
+flowchart LR
+    A["Raw files<br/>3,114 claims"] --> B["Silver<br/>3,002, one row each"]
+    B --> C{"Quality gate"}
+    C -->|"2,887 trusted"| D["Gold<br/>dbt star schema"]
+    C -->|"115 held back"| Q["Quarantine<br/>each with a reason"]
+    D --> E["AI analyst<br/>19 of 20 right"]
+```
 
-| Project | What it shows | Built with |
+- **Runs for real:** one Databricks job, raw files to gold tables, in under four minutes. Row counts match the local run exactly.
+- **Safe to re-run:** a Delta MERGE never lets an older record overwrite a newer one, and loading the same file twice changes nothing.
+- **Tested:** 49 code tests and 21 data tests, on every push.
+- **AI that is measured:** it picks from approved metrics and never writes SQL. On 20 unseen questions it got 19 right; keyword rules got 11.
+
+All data is synthetic, with deliberate defects. [Clean it yourself in the browser](https://anandi-mahure.netlify.app/#demo).
+
+## More work
+
+| Project | The question it answers | Result |
 | --- | --- | --- |
-| [retail-kpi-analytics](https://github.com/anandi-mahure/retail-kpi-analytics) | Star schema over 715,536 synthetic transactions. Stock-loss alerts compare each store with its own previous 12 weeks | SQL, Python, GitHub Actions |
-| [erp-reconciliation-pipeline](https://github.com/anandi-mahure/erp-reconciliation-pipeline) | 16 automated checks. Matched 987 of 1,000 transactions and classified the other 13 | Python, pandas, SQL, GitHub Actions |
-| [data-field-notes](https://github.com/anandi-mahure/data-field-notes) | Short lessons on real data problems, each with a dataset, a solution and a test | SQL, Python, DuckDB |
+| [Retail KPI pipeline](https://github.com/anandi-mahure/retail-kpi-analytics) | Which week of stock loss should a store manager worry about? | Star schema over 715,536 transactions; each store is compared with its own previous 12 weeks |
+| [ERP reconciliation](https://github.com/anandi-mahure/erp-reconciliation-pipeline) | Do finance and the general ledger agree? | 987 of 1,000 matched, the other 13 explained, Excel pack for sign-off |
+| [Data field notes](https://github.com/anandi-mahure/data-field-notes) | How do you solve common data problems? | Short lessons, each with a dataset, a solution and a test |
 
-## What I work with
+## Experience
 
-- **Languages:** SQL, Python, PySpark
-- **Data engineering:** Databricks, Delta Lake, dbt, medallion layers, star schemas, reconciliation
-- **Quality:** pytest, dbt tests, GitHub Actions, quality gates
-- **Reporting:** Power BI, Excel
-- **Certified:** dbt Fundamentals (April 2026), Neo4j and Generative AI (November 2026)
+- **Data Analyst, Tata Consultancy Services.** SQL and Python checks over more than 2 million regulated insurance records a month. Manual reconciliation fell by about 30%, defect tickets after migration by about 40%.
+- **Data internships** at Predictea Digital and Tata Motors: customer segmentation, reporting automation, battery test data.
+- **MSc Data Science**, University of Bath. **Certified** in dbt Fundamentals, and Neo4j and Generative AI.
 
-## Background
-
-Data Analyst at Tata Consultancy Services, reconciling more than 2 million regulated insurance records a month. Before and after that: data internships at Tata Motors and Predictea Digital, and an MSc in Data Science.
+**Tools:** SQL, Python, PySpark, Databricks, Delta Lake, dbt, pytest, GitHub Actions, Power BI
